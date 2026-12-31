@@ -1,0 +1,4 @@
+status: Models ready (real, 1695 ms).
+analysed: true | mid band | "Crop 55%" scores higher than your original by 16.78 model units. A hint from a weak model, not a promise.
+cases: 12 first: Olive DEMO
+errors: []
