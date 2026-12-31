@@ -1,4 +1,4 @@
-PASS real models load from ../models/  | Models ready (real, 451 ms).
+PASS real models load from ../models/  | Models ready (real, 19824 ms).
 page weight on first load (incl. CDN ort js+wasm): 20.34 MB in 10 requests (before any photo; wasm is fetched lazily so measured after load)
 PASS pet photo analysed  | band=mid band | "Crop 55%" scores higher than your original by 15.07 model units. A hint from a weak model, not a promise.
 PASS variants table has 8 rows
@@ -23,28 +23,40 @@ PASS empty amount rejected
 PASS negative rejected
 PASS zero rejected
 PASS text rejected
-PASS exponent rejected
+PASS exponent rejected as too large
 PASS huge rejected
 PASS over max rejected
+PASS 99999999999 gives max-amount message  | That amount is too large. The demo maximum is $500.00.
+PASS 0.001 rounds to zero -> more than zero  | The amount must be more than zero.
+PASS 10.555 accepted, rounded to 10.56  | Illustrative fees: platform 3% $0.32 + processor 2.9% + $0.30 $0.61. Reaches the shelter after checks: $9.64.
+PASS -0.5 still negative
 PASS min time-on-form blocks fast submit  | That was very fast. Please wait a few seconds and try again.
-PASS receipt shown  | SIMULATED receipt SIM-MYC5GD0S$5.00 for OlivePlatform fee $0.15, processor fee $0.45, to shelter $4.40.Status: payout held until vet invoice is verified. No mon
+PASS receipt shown  | SIMULATED receipt SIM-MYC5XYGU$5.00 for OlivePlatform fee $0.15, processor fee $0.45, to shelter $4.40.Status: payout held until vet invoice is verified. No mon
 PASS money path shown
 PASS focus returns to a donate button  | demo-06
 card after gift: $360.00 of $1800.00 (20%)
 PASS progress persists after reload (localStorage)  | {"demo-06":5}
 PASS honeypot blocks
 PASS card-testing: 3rd tiny gift blocked  | ok | ok | Several tiny gifts in a row look like card testing, so this one is blocked. Please try again later.
+PASS blocked gift shows no stale receipt  | ""
+PASS rate limit: no stale receipt text in blocked dialog
 PASS rate limit: 6th gift blocked  | ok | ok | ok | ok | ok | Too many gifts from this browser (5 per 10 minutes). Please try again later.
-gap msg: The demo maximum is $500.00. / Gift for Olive (demo case). Still needed: $1440.00.
+gap msg: That amount is too large. The demo maximum is $500.00. / Gift for Olive (demo case). Still needed: $1440.00.
 PASS How it works reads metrics.json
 PASS no horizontal scroll at 360px  | 360 vs 360
 PASS no horizontal scroll on feed 360px
+PASS How it works fits 390px (metrics scroll in own box)  | 390 vs 390
+PASS metrics box scrolls inside itself
+PASS no 404 (favicon) on page load
+PASS feed: tappable items >= 44px high at 390px
+PASS skip link >= 44px when focused  | 44
+PASS glow: tappable items >= 44px high
 model-failure status: Models failed to load (Failed to fetch). Offline? Glow-Up is disabled; the case list uses most-urgent order.
 PASS model load failure: feed still works
 PASS model load failure: no model fields, urgent order
-CDN-blocked status: Models ready (real, 208 ms).
+CDN-blocked status: Models ready (real, 201 ms).
 PASS CDN blocked: vendored fallback still scores
-PASS ?models=./stubs/ override loads stubs  | Models ready (STUB placeholders, 452 ms).
-PASS app-only server: ../models/ 404 falls back to stubs  | Models ready (STUB placeholders, 406 ms).
+PASS ?models=./stubs/ override loads stubs  | Models ready (STUB placeholders, 369 ms).
+PASS app-only server: ../models/ 404 falls back to stubs  | Models ready (STUB placeholders, 404 ms).
 PASS no page errors (main page)
 ALL PASS

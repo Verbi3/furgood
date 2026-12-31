@@ -192,17 +192,19 @@ function parseAmt(s) {
   s = String(s).trim().replace(/^\$/, '');
   if (s === '') return { err: 'Enter an amount.' };
   if (/^-/.test(s)) return { err: 'The amount cannot be negative.' };
-  if (!/^\d{1,4}(\.\d{1,2})?$/.test(s)) return { err: 'Use numbers only, like 15 or 15.50.' };
-  const v = +s; if (v === 0) return { err: 'The amount must be more than zero.' };
+  if (/^\d*\.?\d+e\+?\d+$/i.test(s)) return { err: `That amount is too large. The demo maximum is ${money(MAX_AMT)}.` };
+  if (!/^\d+(\.\d*)?$|^\.\d+$/.test(s)) return { err: 'Use numbers only, like 15 or 15.50.' };
+  const v = Math.round(parseFloat(s) * 100) / 100; // extra decimals are rounded to cents
+  if (!isFinite(v) || v > MAX_AMT) return { err: `That amount is too large. The demo maximum is ${money(MAX_AMT)}.` };
+  if (v === 0) return { err: 'The amount must be more than zero.' };
   if (v < MIN_AMT) return { err: `The minimum gift is ${money(MIN_AMT)}.` };
-  if (v > MAX_AMT) return { err: `The demo maximum is ${money(MAX_AMT)}.` };
   return { v };
 }
 function openDonate(id, btn) {
   cur = CASES.find(c => c.id === id); opener = btn; openedAt = Date.now();
   $('#dlgcase').innerHTML = `Gift for <strong>${esc(cur.name)}</strong> (demo case). Still needed: ${money(Math.max(0, cur.goal - raised(cur)))}.`;
   $('.amts').innerHTML = [5, 10, 25, 50].map(a => `<button type="button" aria-pressed="false" data-a="${a}">$${a}</button>`).join('');
-  $('#amt').value = ''; $('#donor').value = ''; $('#website').value = ''; showMsg($('#donmsg'), ''); $('#receipt').hidden = true; $('#paybtn').hidden = false; $('#fee').textContent = '';
+  $('#amt').value = ''; $('#donor').value = ''; $('#website').value = ''; showMsg($('#donmsg'), ''); $('#receipt').hidden = true; $('#receipt').innerHTML = ''; $('#paybtn').hidden = false; $('#fee').textContent = '';
   drawPath($('#path1'), -1); $('#dlg').showModal(); $('#amt').focus();
 }
 $('.amts').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; $('#amt').value = b.dataset.a; syncAmt(); });
@@ -224,6 +226,7 @@ function guard(a) {
 $('#donform').addEventListener('submit', e => {
   e.preventDefault(); const msg = $('#donmsg'); showMsg(msg, '');
   if (!cur || !$('#receipt').hidden) return;
+  $('#receipt').innerHTML = '';
   const p = parseAmt($('#amt').value); if (p.err) { showMsg(msg, p.err); $('#amt').focus(); return; }
   const gap = cur.goal - raised(cur); if (p.v > gap + 1e-9) { showMsg(msg, `Only ${money(gap)} is still needed for ${cur.name}. Enter that or less.`); return; }
   const g = guard(p.v); if (g) { showMsg(msg, g); return; }
@@ -247,7 +250,7 @@ function renderHow() {
 <li><strong>Case ranking.</strong> p_fast comes from a logistic regression trained on real adoption-speed labels (AdoptionSpeed ≤ 2). The vet cases and their bills are invented. We never show a "% funded" number.</li>
 <li><strong>No server.</strong> Static files; nothing you upload leaves your browser. Hosting cost is near zero; the only running cost is the payment fee (a share of each gift).</li></ul>
 <h3>Loaded models</h3><p class="small">Source: <code>${esc(M.base)}</code> ${M.stub ? '<strong>(STUB models: placeholder numbers)</strong>' : '(real models)'} · backbone ${(M.bytes / 1048576).toFixed(2)} MB · load ${M.loadMs} ms${M.err ? ' · ' + esc(M.err) : ''}</p>
-<h3>metrics.json</h3><table><tbody>${rows}</tbody></table>`;
+<h3>metrics.json</h3><div class="scroll" tabindex="0" role="region" aria-label="metrics.json values, scrollable"><table><tbody>${rows}</tbody></table></div>`;
 }
 
 /* ---------- tabs ---------- */

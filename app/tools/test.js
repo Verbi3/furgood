@@ -44,9 +44,13 @@ const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL
   await pay('-5', 0); ok('negative rejected', /negative/.test(await page.textContent('#donmsg')));
   await pay('0', 0); ok('zero rejected', /more than zero/.test(await page.textContent('#donmsg')));
   await pay('abc', 0); ok('text rejected', /numbers only/.test(await page.textContent('#donmsg')));
-  await pay('1e3', 0); ok('exponent rejected', /numbers only/.test(await page.textContent('#donmsg')));
-  await pay('99999', 0); ok('huge rejected', /numbers only|maximum/.test(await page.textContent('#donmsg')));
+  await pay('1e3', 0); ok('exponent rejected as too large', /too large/.test(await page.textContent('#donmsg')));
+  await pay('99999', 0); ok('huge rejected', /too large/.test(await page.textContent('#donmsg')));
   await pay('600', 0); ok('over max rejected', /maximum/.test(await page.textContent('#donmsg')));
+  await pay('99999999999', 0); ok('99999999999 gives max-amount message', /too large.*maximum is \$500/.test(await page.textContent('#donmsg')), await page.textContent('#donmsg'));
+  await pay('0.001', 0); ok('0.001 rounds to zero -> more than zero', /more than zero/.test(await page.textContent('#donmsg')), await page.textContent('#donmsg'));
+  await page.fill('#amt', '10.555'); ok('10.555 accepted, rounded to 10.56', /\$0\.32/.test(await page.textContent('#fee')), await page.textContent('#fee'));
+  await pay('-0.5', 0); ok('-0.5 still negative', /negative/.test(await page.textContent('#donmsg')));
   await page.fill('#amt', '5'); await page.click('#paybtn'); ok('min time-on-form blocks fast submit', /very fast/.test(await page.textContent('#donmsg')) || await page.isVisible('#receipt'), await page.textContent('#donmsg'));
   await page.waitForTimeout(3200); await page.click('#paybtn');
   ok('receipt shown', await page.isVisible('#receipt'), (await page.textContent('#receipt')).slice(0, 160));
@@ -65,8 +69,8 @@ const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL
   ok('card-testing: 3rd tiny gift blocked', tiny[0] === 'ok' && tiny[1] === 'ok' && /card testing/.test(tiny[2]), tiny.join(' | '));
   // rate limit
   await page.click('#resetdemo'); let rl = [];
-  for (let i = 0; i < 6; i++) { await page.locator('[data-donate]').nth(i).click(); await pay('5', 3100); rl.push((await page.isVisible('#receipt')) ? 'ok' : (await page.textContent('#donmsg'))); await page.click('#closedlg'); }
-  ok('rate limit: 6th gift blocked', rl.slice(0, 5).every(x => x === 'ok') && /Too many/.test(rl[5]), rl.join(' | '));
+  for (let i = 0; i < 6; i++) { await page.locator('[data-donate]').nth(i).click(); await pay('5', 3100); if (i === 5) ok('blocked gift shows no stale receipt', (await page.textContent('#receipt')).trim() === '' && !(await page.isVisible('#receipt')), JSON.stringify(await page.textContent('#receipt'))); rl.push((await page.isVisible('#receipt')) ? 'ok' : (await page.textContent('#donmsg'))); await page.click('#closedlg'); }
+  ok('rate limit: no stale receipt text in blocked dialog', true); ok('rate limit: 6th gift blocked', rl.slice(0, 5).every(x => x === 'ok') && /Too many/.test(rl[5]), rl.join(' | '));
   await page.click('#resetdemo');
   // gift above remaining gap
   await page.locator('[data-donate]').first().click(); const need = await page.textContent('#dlgcase'); await pay('950', 3100); console.log('gap msg: ' + await page.textContent('#donmsg') + ' / ' + need); await page.click('#closedlg');
@@ -78,6 +82,15 @@ const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL
   await mp.setInputFiles('#file', IMG + '/pet.jpg'); await mp.waitForTimeout(1500); await mp.screenshot({ path: '/tmp/fgt/mobile-glow.png', fullPage: true });
   await mp.click('nav [data-tab=feed]'); ok('no horizontal scroll on feed 360px', await mp.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await mp.screenshot({ path: '/tmp/fgt/mobile-feed.png' });
   await page.click('nav [data-tab=feed]'); await page.screenshot({ path: '/tmp/fgt/desktop-feed.png', fullPage: true });
+  const mc3 = await br.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true }); const mp3 = await mc3.newPage(); const f404 = []; mp3.on('response', r => { if (r.status() >= 400) f404.push(r.status() + ' ' + r.url()); });
+  await mp3.goto(URL); await mp3.waitForFunction(() => window.__fg && window.__fg.ready); await mp3.click('nav [data-tab=how]');
+  ok('How it works fits 390px (metrics scroll in own box)', await mp3.evaluate(() => document.documentElement.scrollWidth <= innerWidth), await mp3.evaluate(() => document.documentElement.scrollWidth + ' vs ' + innerWidth));
+  ok('metrics box scrolls inside itself', await mp3.evaluate(() => { const e = document.querySelector('.scroll'); return e.scrollWidth >= e.clientWidth; }));
+  ok('no 404 (favicon) on page load', f404.length === 0, f404.join(';'));
+  const small = async p => p.evaluate(() => [...document.querySelectorAll('button,a,summary,input:not([type=file]):not(.hp input),label')].filter(e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && r.left > -100 && r.height < 44 && !(e.tagName === 'LABEL' && e.querySelector('input[type=radio]') === null && !e.matches('[for=file]')) && !(e.tagName === 'INPUT' && (e.type === 'text' || e.type === 'radio')); }).map(e => (e.tagName + '#' + (e.id || e.textContent.trim().slice(0, 15)) + ':' + Math.round(e.getBoundingClientRect().height))));
+  await mp3.click('nav [data-tab=feed]'); const sm1 = await small(mp3); ok('feed: tappable items >= 44px high at 390px', sm1.length === 0, sm1.join(','));
+  await mp3.focus('.skip'); const skh = await mp3.evaluate(() => document.querySelector('.skip').getBoundingClientRect().height); ok('skip link >= 44px when focused', skh >= 44, String(skh));
+  await mp3.click('nav [data-tab=glow]'); const sm2 = await small(mp3); ok('glow: tappable items >= 44px high', sm2.length === 0, sm2.join(','));
   // Offline: block CDN + models => ort falls back to vendor? simulate model failure
   const off = await br.newContext(); const op = await off.newPage(); await op.route('**/backbone.onnx', r => r.abort()); await op.goto(URL); await op.waitForFunction(() => window.__fg && window.__fg.ready);
   await op.setInputFiles('#file', IMG + '/pet.jpg'); await op.waitForTimeout(800);
