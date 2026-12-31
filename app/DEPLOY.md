@@ -2,7 +2,7 @@
 
 - Repo: https://github.com/Verbi3/furgood (public)
 - Live: https://verbi3.github.io/furgood/app/ (GitHub Pages, branch main, path /)
-- Commit: df5a9aaf79c51bf2a411d4a5410f8bfe6d31da72 (first commit 00a0588 lacked app/data/cases.json because .gitignore had `data/`; fixed to `/data/`)
+- Commit: df5a9aaf79c51bf2a411d4a5410f8bfe6d31da72 (code; ab8142e adds this file) (first commit 00a0588 lacked app/data/cases.json because .gitignore had `data/`; fixed to `/data/`)
 - Pushed from a fresh dir (`/Users/vaniabao/.kiro/crew/scratch/18f45b10/furgood-deploy`, own `git init`). `git remote -v` checked before push: origin https://github.com/Verbi3/furgood.git only.
 
 ## What was pushed (55 files, ~21 MB)
