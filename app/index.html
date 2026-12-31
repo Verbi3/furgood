@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glow-Up + Vet Bill Rescue (demo)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <h1>🐾 Glow-Up + Vet Bill Rescue</h1>
+  <p class="banner" role="note"><strong>DEMO.</strong> Cases are synthetic, outcomes are synthetic, payments are SIMULATED. No real money moves.</p>
+  <p id="modelstatus" class="small" role="status">Loading models…</p>
+  <nav aria-label="Sections">
+    <button data-tab="glow" aria-selected="true">Glow-Up</button>
+    <button data-tab="feed" aria-selected="false">Vet cases</button>
+    <button data-tab="how" aria-selected="false">How it works</button>
+  </nav>
+</header>
+<main id="main">
+<section id="tab-glow" aria-labelledby="h-glow">
+  <h2 id="h-glow">Glow-Up: a nudge for your pet photo</h2>
+  <p class="small">The photo model is weak (see How it works). It gives a band (low / mid / high) and compares your photo with its own crop and brightness variants. Treat it as a hint. Your photo stays in your browser.</p>
+  <label for="file" class="btn">Choose a pet photo</label>
+  <input id="file" type="file" accept="image/jpeg,image/png,image/webp">
+  <p class="small">JPEG, PNG or WebP, up to 10 MB.</p>
+  <div id="glowmsg" role="alert" class="msg" hidden></div>
+  <div id="glowout" hidden>
+    <div class="cols">
+      <figure><canvas id="cOrig" aria-label="Your photo"></canvas><figcaption>Your photo: <strong id="bandOrig"></strong></figcaption></figure>
+      <figure><canvas id="cBest" aria-label="Suggested version"></canvas><figcaption id="bestcap"></figcaption></figure>
+    </div>
+    <p id="delta" class="delta"></p>
+    <ul id="rules"></ul>
+    <details><summary>All variants tried</summary><table id="vartable"><thead><tr><th>Variant</th><th>Band</th><th>Change vs original (model units)</th></tr></thead><tbody></tbody></table></details>
+    <button id="dl" class="btn">Download improved photo</button>
+  </div>
+</section>
+
+<section id="tab-feed" aria-labelledby="h-feed" hidden>
+  <h2 id="h-feed">Vet Bill Rescue: demo cases</h2>
+  <p class="banner" role="note">DEMO CASES: invented for this demo. Pet pictures are generated cartoons. Ranking is a heuristic, not a prediction that a case will be funded.</p>
+  <fieldset class="order"><legend>Order</legend>
+    <label><input type="radio" name="order" value="model" checked> Model priority</label>
+    <label><input type="radio" name="order" value="urgent"> Most urgent first</label>
+    <label><input type="radio" name="order" value="random"> Random</label>
+    <button id="reshuffle" class="btn small-btn" hidden>Reshuffle</button>
+  </fieldset>
+  <p id="orderhelp" class="small"></p>
+  <ol id="feed" class="feed"></ol>
+  <button id="resetdemo" class="btn small-btn">Reset demo data</button>
+  <details><summary>Receipts on this browser</summary><ul id="receipts"></ul></details>
+</section>
+
+<section id="tab-how" aria-labelledby="h-how" hidden>
+  <h2 id="h-how">How it works</h2>
+  <div id="howbody">Loading…</div>
+  <h3>Money path (who pays, how it reaches a shelter)</h3>
+  <ol class="path" id="path0"></ol>
+  <h3>Abuse guard</h3>
+  <p class="small">Rules only (no model): hidden honeypot field, minimum time on the form, per-browser rate limit, card-testing pattern (several tiny gifts). <strong>These run in your browser, so a bot can skip them. Real limits must be enforced on the server</strong> (rate limits per IP and card, CAPTCHA or proof of work, payout holds, invoice checks).</p>
+</section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgtitle">
+  <form id="donform" method="dialog" novalidate>
+    <h2 id="dlgtitle">Donate</h2>
+    <p class="banner">SIMULATED checkout. No card is read and no money moves.</p>
+    <p id="dlgcase"></p>
+    <fieldset><legend>Amount (USD)</legend>
+      <div class="amts"></div>
+      <label for="amt">Other amount</label>
+      <input id="amt" inputmode="decimal" autocomplete="off" placeholder="e.g. 15.00">
+    </fieldset>
+    <label for="donor">Name (optional)</label><input id="donor" autocomplete="off" maxlength="40">
+    <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+    <p id="fee" class="small"></p>
+    <ol class="path" id="path1"></ol>
+    <div id="donmsg" role="alert" class="msg" hidden></div>
+    <div id="receipt" hidden></div>
+    <div class="row"><button type="submit" class="btn" id="paybtn">Pay (simulated)</button><button type="button" class="btn ghost" id="closedlg">Close</button></div>
+  </form>
+</dialog>
+<footer class="small">Demo for the PetFinder.my "AI Fur Good" hackathon. Runs fully in your browser; no server.</footer>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.min.js" onerror="window.ORT_CDN_FAIL=true"></script>
+<script src="app.js"></script>
+</body>
+</html>

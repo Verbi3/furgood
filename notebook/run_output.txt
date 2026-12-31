@@ -1,0 +1,88 @@
+pawpularity dir: /Users/vaniabao/.kiro/crew/workspace/furgood/data/petfinder-pawpularity-score | adoption dir: /Users/vaniabao/.kiro/crew/workspace/furgood/data/petfinder-adoption-prediction | smoke: False
+backbone.onnx MB: 10.18
+PARITY {
+ "n_images": 20,
+ "image_kind": "competition photos",
+ "max_abs_diff_features": 2.092123031616211e-05,
+ "max_abs_diff_logits": 0.00010585784912109375,
+ "tolerance": 0.001,
+ "pass": true,
+ "onnxruntime": "1.32.0",
+ "torch": "2.16.0"
+}
+DUP GROUPS {'threshold': 0.9, 'n_photos': 9912, 'n_groups': 9878, 'photos_in_dup_groups': 68, 'max_group': 2}
+RANDOM KFold
+ fold     alpha    rmse  baseline_rmse     r2  spearman
+    0 3511.1917 19.4174        21.0247 0.1471    0.3306
+    1 3511.1917 18.9723        20.5503 0.1476    0.3538
+    2 3511.1917 18.6608        20.0978 0.1375    0.3269
+    3 3511.1917 18.8820        20.5726 0.1574    0.3371
+    4 3511.1917 19.3192        20.7034 0.1287    0.3064
+RANDOM KFold pooled OOF: {"rmse": 19.05242897920921, "baseline_rmse": 20.5919431699085, "r2": 0.1438539087015308, "spearman": 0.3307315499953394}
+GROUPED KFold (headline)
+ fold     alpha    rmse  baseline_rmse     r2  spearman
+    0 3511.1917 18.8541        20.3731 0.1432    0.3137
+    1 3511.1917 19.5138        21.1871 0.1496    0.3382
+    2 3511.1917 18.9516        20.3814 0.1317    0.3214
+    3 3511.1917 19.3958        20.9391 0.1412    0.3314
+    4 3511.1917 18.7661        20.0838 0.1269    0.3222
+GROUPED KFold (headline) pooled OOF: {"rmse": 19.098655517300983, "baseline_rmse": 20.596957580241142, "r2": 0.13969436746957387, "spearman": 0.3240132439118542}
+GROUPED KFold stress (threshold 0.80)
+ fold     alpha    rmse  baseline_rmse     r2  spearman
+    0 3511.1917 19.4124        21.2426 0.1642    0.3326
+    1 3511.1917 18.8926        20.3543 0.1375    0.3216
+    2 3511.1917 19.2349        20.4252 0.1130    0.3132
+    3 3511.1917 19.5043        20.8643 0.1255    0.3191
+    4 3511.1917 18.4138        20.0583 0.1571    0.3387
+GROUPED KFold stress (threshold 0.80) pooled OOF: {"rmse": 19.09575448905348, "baseline_rmse": 20.593177848912024, "r2": 0.13995570328864793, "spearman": 0.324513219414534}
+ERROR ANALYSIS {
+ "oof_pred_std": 7.623900145183319,
+ "true_std": 20.59095133915306,
+ "slope_true_on_pred": 1.0095069659349578,
+ "rmse_by_true_tertile": {
+  "true_low": 18.425415441780856,
+  "true_mid": 7.447920956913891,
+  "true_high": 26.405897455400307
+ },
+ "mean_pred_by_true_tertile": {
+  "true_low": 35.76812999449967,
+  "true_mid": 37.13058542135678,
+  "true_high": 41.53364128447102
+ },
+ "frac_true_100": 0.029055690072639227,
+ "mean_pred_when_true_100": 48.47937621010674,
+ "mean_true_by_pred_band": {
+  "low": 31.09261501210654,
+  "mid": 36.601694915254235,
+  "high": 46.42282082324455
+ },
+ "band_accuracy_vs_true_tertile": 0.44077885391444716
+}
+PET CHECK {'n': 300, 'pet_mass_min': 0.010202201083302498, 'pet_mass_p05': 0.2105930745601654, 'frac_pet_ge_0.5': 0.8766666666666667, 'noise_images_frac_pet_ge_0.5': 0.0}
+rows 14993 fast rate 0.503
+ fold    auc  rule_auc  brier  majority_brier
+    0 0.6345    0.6055 0.2372            0.25
+    1 0.6096    0.6033 0.2405            0.25
+    2 0.6147    0.6205 0.2411            0.25
+    3 0.5969    0.5902 0.2442            0.25
+    4 0.6207    0.6105 0.2401            0.25
+CASE CV (pooled OOF): {"auc": 0.6139529875076944, "baseline_auc": 0.6059753107843936, "brier": 0.24063440975383524} {"majority_class_auc": 0.5, "majority_brier": 0.24999271193641953, "fast_rate": 0.5027012605882746, "auc_by_type": {"1.0": 0.5956069049978694, "2.0": 0.6142633904515573}}
+ERROR ANALYSIS {
+ "coef": {
+  "age_months": -0.07606924291486965,
+  "type": 0.13968300837927103,
+  "health": -0.07228348672462019,
+  "vaccinated": -0.08812516396155753,
+  "sterilized": -0.27640984240703514,
+  "fee": 0.04732709895309458,
+  "photo_amt": 0.0015069169881825823,
+  "desc_len": 0.04269708453771453,
+  "quantity": -0.16225818105224116
+ },
+ "worst_decile_calibration_gap": 0.06016716267236988,
+ "mean_pred_by_true": {
+  "fast": 0.5217078013004557,
+  "slow": 0.4835001974451522
+ }
+}
+done; files: ['backbone.onnx', 'case_ranker.json', 'metrics.json', 'parity.json', 'photo_head.json']

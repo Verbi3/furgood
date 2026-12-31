@@ -1,0 +1,36 @@
+Models ready (real, 19956 ms).
+pets cat1.jpg 0.957
+pets cat2.jpg 0.884
+pets cat3.jpg 0.928
+pets cat32.jpg 0.049
+pets cat4.jpg 0.404
+pets dog21.jpg 0.996
+pets dog22.jpg 1.000
+pets dog23.jpg 0.997
+pets dog41.jpg 0.996
+pets dog42.jpg 0.999
+pets dog43.jpg 0.210
+pets dog52.jpg 0.746
+pets kitten1.jpg 0.936
+pets kitten2.jpg 0.210
+pets puppy2.jpg 0.981
+nonpets art-puppy-sculpture.jpg 0.004
+nonpets astrolabe.jpg 0.000
+nonpets flag-chihuahua.jpg 0.019
+nonpets nonpet-apple1.jpg 0.000
+nonpets nonpet-apple2.jpg 0.008
+nonpets nonpet-bridge1.jpg 0.000
+nonpets nonpet-bridge2.jpg 0.001
+nonpets nonpet-building1.jpg 0.000
+nonpets nonpet-building2.jpg 0.000
+nonpets nonpet-landscape1.jpg 0.002
+nonpets nonpet-landscape2.jpg 0.000
+nonpets nonpet-tower1.jpg 0.000
+nonpets nonpet-tower2.jpg 0.000
+thr 0.1: pets accepted 14/15, non-pets accepted 0/13
+thr 0.15: pets accepted 14/15, non-pets accepted 0/13
+thr 0.2: pets accepted 14/15, non-pets accepted 0/13
+thr 0.25: pets accepted 12/15, non-pets accepted 0/13
+thr 0.3: pets accepted 12/15, non-pets accepted 0/13
+thr 0.4: pets accepted 12/15, non-pets accepted 0/13
+thr 0.5: pets accepted 11/15, non-pets accepted 0/13

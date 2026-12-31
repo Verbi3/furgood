@@ -1,0 +1,17 @@
+{
+ "stub": true,
+ "pet_threshold": 0.5,
+ "photo": {
+  "cv_rmse": 17.9,
+  "baseline_rmse": 20.6,
+  "r2": 0.06,
+  "spearman": 0.25
+ },
+ "ranker": {
+  "auc": 0.62,
+  "baseline_auc": 0.5,
+  "brier": 0.24
+ },
+ "model_size_mb": 0.01,
+ "note": "stub numbers, replaced by real metrics.json"
+}

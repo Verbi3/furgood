@@ -1,0 +1,15 @@
+{
+ "chrome": "158.0.8127.110",
+ "n": 200,
+ "mean_abs_pixel_diff_0_255": 1.3161067708333332,
+ "max_abs_feature_diff_max": 0.7890089750289917,
+ "feature_diff_median": 0.35989129543304443,
+ "score_abs_diff_mean": 0.7341687185684619,
+ "score_abs_diff_max": 3.2334552041496565,
+ "band_agreement": 0.915,
+ "band_flips": 17,
+ "band_flips_by_one_step_only": true,
+ "pet_check_agreement_at_0.5": 0.98,
+ "first_20_band_agreement": 0.95,
+ "first_20_feature_diff_max": 0.7404174208641052
+}

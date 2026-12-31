@@ -1,0 +1,10 @@
+{
+ "n_images": 20,
+ "image_kind": "competition photos",
+ "max_abs_diff_features": 2.092123031616211e-05,
+ "max_abs_diff_logits": 0.00010585784912109375,
+ "tolerance": 0.001,
+ "pass": true,
+ "onnxruntime": "1.32.0",
+ "torch": "2.16.0"
+}
