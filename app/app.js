@@ -4,7 +4,9 @@ const CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/';
 const MAX_BYTES = 10 * 1024 * 1024, MIN_SIDE = 64, WORK = 1280;
 const PET_THRESHOLD = 0.10; // app choice, see HANDOVER: 13 real non-pets max 0.019; 0.5 rejects 12% of real pets.
 const MIN_FORM_MS = 3000, RATE_MAX = 5, RATE_WIN = 10 * 60e3, TINY = 2, TINY_MAX = 3, MIN_AMT = 1, MAX_AMT = 500;
-const M = { base: null, stub: false, session: null, head: null, ranker: null, metrics: null, bytes: 0, loadMs: 0, err: null };
+const LOAD_TIMEOUT_MS = window.FG_LOAD_TIMEOUT_MS || 90000; // window override is for tests
+let loading = true, pendingFile = null, resolveLoad; const loadDone = new Promise(r => { resolveLoad = r; });
+const M = { loaded: 0, total: 0, base: null, stub: false, session: null, head: null, ranker: null, metrics: null, bytes: 0, loadMs: 0, err: null };
 
 /* ---------- storage (falls back to memory if localStorage is blocked) ---------- */
 const mem = {};
@@ -20,7 +22,9 @@ async function fetchSet(base) {
   const j = async f => { const r = await fetch(base + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
   const [head, ranker, metrics] = await Promise.all([j('photo_head.json'), j('case_ranker.json'), j('metrics.json')]);
   const r = await fetch(base + 'backbone.onnx'); if (!r.ok) throw new Error('backbone.onnx ' + r.status);
-  const buf = await r.arrayBuffer();
+  M.total = +r.headers.get('content-length') || 0; M.loaded = 0; const parts = [], rd = r.body.getReader();
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); M.loaded += value.length; progress(); }
+  const buf = new Uint8Array(M.loaded); { let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; } }
   if (!Array.isArray(head.weights) || head.weights.length !== 576 || !head.bands) throw new Error('photo_head.json shape');
   if (!Array.isArray(ranker.features) || typeof ranker.intercept !== 'number') throw new Error('case_ranker.json shape');
   return { head, ranker, metrics, buf };
@@ -40,11 +44,11 @@ async function loadModels() {
     try { set = await fetchSet(b); M.base = b; break; } catch (e) { lastErr = e; }
   }
   if (!set) throw lastErr;
-  Object.assign(M, { head: set.head, ranker: set.ranker, metrics: set.metrics, bytes: set.buf.byteLength });
+  Object.assign(M, { head: set.head, ranker: set.ranker, metrics: set.metrics, bytes: set.buf.length });
   M.stub = !!(set.head.stub || set.ranker.stub || set.metrics.stub);
   try {
     await ensureOrt();
-    M.session = await ort.InferenceSession.create(new Uint8Array(set.buf), { executionProviders: ['wasm'] });
+    M.session = await ort.InferenceSession.create(set.buf, { executionProviders: ['wasm'] });
   } catch (e) { M.err = 'Photo model failed to load: ' + e.message; }
   M.loadMs = Math.round(performance.now() - t0);
 }
@@ -100,6 +104,8 @@ function decode(file) {
   });
 }
 function showMsg(el, text, ok) { el.hidden = !text; el.textContent = text || ''; el.classList.toggle('ok', !!ok); }
+function progressText() { const pct = M.total ? ' (' + Math.min(99, Math.floor(M.loaded / M.total * 100)) + '%)' : M.loaded ? ' (' + (M.loaded / 1048576).toFixed(1) + ' MB)' : ''; return 'Model still loading' + pct + '… Your photo will be analysed as soon as it is ready.'; }
+function progress() { if (loading) { $('#modelstatus').textContent = 'Loading models' + (M.total ? ' ' + Math.min(99, Math.floor(M.loaded / M.total * 100)) + '%' : '') + '…'; if (pendingFile) showMsg($('#glowmsg'), progressText(), true); } }
 let best = null;
 async function onFile(file) {
   const msg = $('#glowmsg'); $('#glowout').hidden = true; best = null; showMsg(msg, '');
@@ -107,6 +113,13 @@ async function onFile(file) {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return showMsg(msg, 'Wrong file type. Please choose a JPEG, PNG or WebP photo.');
   if (file.size > MAX_BYTES) return showMsg(msg, `That file is ${(file.size / 1048576).toFixed(1)} MB. The limit is 10 MB.`);
   if (file.size === 0) return showMsg(msg, 'That file is empty.');
+  if (!M.session && loading) { // queue the photo; the latest one wins
+    const f = file; pendingFile = f; showMsg(msg, progressText(), true);
+    await Promise.race([loadDone, new Promise(r => setTimeout(r, LOAD_TIMEOUT_MS))]);
+    if (pendingFile !== f) return; pendingFile = null;
+    if (loading) { M.err = M.err || 'Model load timed out after 90 s.'; }
+    else if (M.session) return onFile(f);
+  }
   if (!M.session) return showMsg(msg, M.err || 'The photo model is not available (offline or failed to load). The Vet cases tab still works. Reload to retry.');
   let img; try { img = await decode(file); } catch { return showMsg(msg, 'Could not read that image. It may be damaged or an unsupported format (for example HEIC).'); }
   const iw = img.naturalWidth, ih = img.naturalHeight;
@@ -264,6 +277,7 @@ document.querySelectorAll('nav button').forEach(b => b.addEventListener('click',
   drawPath($('#path0'), 3);
   try { CASES = (await (await fetch('data/cases.json')).json()).cases; } catch (e) { $('#feed').innerHTML = '<li class="msg">Could not load demo cases.</li>'; }
   try { await loadModels(); } catch (e) { M.err = 'Models failed to load (' + e.message + '). Offline? Glow-Up is disabled; the case list uses most-urgent order.'; }
+  loading = false; resolveLoad();
   $('#modelstatus').textContent = M.err ? M.err : `Models ready (${M.stub ? 'STUB placeholders' : 'real'}, ${M.loadMs} ms).`;
   renderFeed(); renderReceipts(); renderHow();
   window.__fg = { M, ready: true, probe: async f => { const i = await decode(f), c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); return (await score(c)).pet; } }; // test hook

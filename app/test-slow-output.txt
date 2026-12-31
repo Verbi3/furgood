@@ -1,0 +1,14 @@
+during load msg1: Model still loading (30%)… Your photo will be analysed as soon as it is ready.
+during load msg2: Model still loading (60%)… Your photo will be analysed as soon as it is ready.
+status: Loading models 60%…
+PASS A: shows still loading, not failure
+PASS A: progress percent shown and grows  | 30 -> 60
+PASS A: photo analysed automatically after load  | mid band
+PASS B: corrupt file also queued
+PASS B: then "Could not read that image"  | Could not read that image. It may be damaged or an unsupported format (for example HEIC).
+PASS C: second photo wins (pet analysed, no non-pet message)
+PASS D: queued first
+PASS D: real error shows failure text  | Models failed to load (Failed to fetch). Offline? Glow-Up is disabled; the case list uses most-urgent order.
+PASS E: timeout shows failure text  | Model load timed out after 90 s.
+PASS F: fast load, photo analysed
+ALL PASS
